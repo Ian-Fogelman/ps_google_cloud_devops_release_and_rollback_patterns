@@ -139,13 +139,14 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 **Do:**
 
-1. Click the v1 revision's name to open its details.
-2. Point to the revision name and the container image, `checkout:v1`.
-3. Go back to the **Revision History** tab.
+1. On the **Revision History** tab, select the v1 revision (for example, `checkout-00001-xxx`). Its details open below the list.
+2. Point to the revision name, then to **Image**. It shows `m1-demo/checkout@sha256:…`: the v1 image, pinned by its digest rather than its tag.
 
 **Say:**
 
-> Before we ship anything, we mark the rollback point. This is it: this revision, running the version 1 image. Cloud Run keeps it after we deploy, so we can always move traffic back to it. Note its name, because that's what we'll roll back to.
+> Before we ship anything, we mark the rollback point. This is it: this revision, running the version 1 image, pinned to an exact digest. Cloud Run keeps it after we deploy, so we can always move traffic back to it. Note its name, because that's what we'll roll back to.
+
+> **Tip:** The list shows the traffic as **100% (to latest)**. That means traffic follows whichever revision is newest. Because you clear **Serve this revision immediately** in the next step, Cloud Run pins the traffic to this revision instead, so v2 starts at 0%. Check this in the dry run.
 
 ### Deploy Version 2 with No Traffic (about 35 s)
 
