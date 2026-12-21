@@ -1,0 +1,5 @@
+steps:
+- id: build
+  name: gcr.io/cloud-builders/docker
+  args: ['build', '--build-arg', 'VERSION=$_VERSION', '-t', '$_IMAGE', '.']
+images: ['$_IMAGE']
