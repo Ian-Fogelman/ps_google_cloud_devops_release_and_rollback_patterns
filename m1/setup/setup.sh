@@ -1,9 +1,37 @@
 #!/usr/bin/env bash
 # Step 1, once per project: enable APIs, create the image repository,
 # and build the checkout v1 and v2 images. Safe to run again.
+#
+# Requirements (see "Requirements" in m1/m1_demo_tasks.md):
+#   - A project selected in gcloud:   gcloud config get-value project
+#   - Billing linked to that project: gcloud billing projects describe PROJECT_ID
+#     (create a billing account in the console if "gcloud billing accounts list" is empty,
+#      then: gcloud billing projects link PROJECT_ID --billing-account=ACCOUNT_ID)
+#   - Owner role on the project, and public Cloud Run services allowed
 set -euo pipefail
 cd "$(dirname "$0")"
 source ./env.sh
+
+echo "Checking billing..."
+if BILLING=$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)' 2>/dev/null); then
+  if [ "$BILLING" != "True" ]; then
+    cat >&2 <<EOF
+
+Billing is not enabled for project $PROJECT_ID, so the APIs can't be enabled.
+
+  1. Find an open billing account:   gcloud billing accounts list
+     (If it lists 0 items, create one in the console: Billing > Create account.)
+  2. Link it to the project:         gcloud billing projects link $PROJECT_ID --billing-account=ACCOUNT_ID
+  3. Check it worked (expect True):  gcloud billing projects describe $PROJECT_ID --format='value(billingEnabled)'
+
+Then run: bash setup.sh
+EOF
+    exit 1
+  fi
+  echo "Billing is enabled."
+else
+  echo "Couldn't check billing (no permission to read it). Continuing; if the next step fails with a billing error, link billing first." >&2
+fi
 
 echo "Enabling APIs..."
 gcloud services enable compute.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com

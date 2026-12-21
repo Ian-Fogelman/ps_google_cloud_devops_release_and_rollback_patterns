@@ -14,7 +14,19 @@ This page is the complete run sheet for the console portion of Module 1, clip 5.
 
 Do all of this off camera. Part A runs once per project. Part B runs before every take.
 
-**You need:** a Google Cloud project with billing enabled, and the Owner role on it (or rights to enable APIs, create Artifact Registry repositories, grant IAM roles and deploy to Cloud Run). The project must allow public Cloud Run services. The demo costs a few cents: Cloud Run scales to zero and the images are small.
+### Requirements
+
+Check all of these before you run anything. `setup.sh` stops at its first command if billing isn't linked.
+
+| Requirement | How to check | If it's missing |
+|---|---|---|
+| A Google Cloud project, selected in Cloud Shell | `gcloud config get-value project` prints your project ID | `gcloud config set project YOUR_PROJECT_ID` |
+| An open billing account you can use | `gcloud billing accounts list` shows an account with `OPEN: True` | Create one at **Billing > Create account** in the console. The command line can't create one. If someone else owns the account, ask them to grant you **Billing Account User** on it. |
+| Billing linked to the project | `gcloud billing projects describe $(gcloud config get-value project) --format='value(billingEnabled)'` prints `True` | `gcloud billing projects link $(gcloud config get-value project) --billing-account=ACCOUNT_ID`, using the `ACCOUNT_ID` from the list |
+| Owner role on the project | You created the project, or **IAM & Admin > IAM** lists you as Owner | Ask the project owner. Without Owner, you need rights to enable APIs, create Artifact Registry repositories, grant IAM roles and deploy to Cloud Run. |
+| Public Cloud Run services allowed | No organization policy blocks `allUsers`. Personal Gmail projects have no organization, so they're fine. | Use a project outside the organization, or one without that policy. |
+
+The demo costs a few cents: Cloud Run scales to zero and the images are small. Run `bash cleanup.sh --all` when you're done with the module.
 
 ### A. One-time setup (about 10 min)
 
@@ -91,6 +103,9 @@ Do all of this off camera. Part A runs once per project. Part B runs before ever
 | Problem | Fix |
 |---|---|
 | `No project set.` | Run `gcloud config set project YOUR_PROJECT_ID`, then run the script again. |
+| `Billing account for project '...' is not found` (`UREQ_PROJECT_BILLING_NOT_FOUND`) | Billing isn't linked to the project. See [Requirements](#requirements), then run `bash setup.sh` again. If you just linked it, wait a minute first. |
+| `gcloud billing accounts list` shows `Listed 0 items` | Your Google account can't see a billing account. Create one in the console, or get **Billing Account User** on an existing one. Check `gcloud config get-value account` is the account you expect. |
+| Billing link fails with a quota error | The billing account has the maximum number of linked projects. Unlink a project you no longer use, or request a quota increase. |
 | `PERMISSION_DENIED` when granting roles | You need Owner, or ask someone to grant the three roles in `setup.sh`. If your project already gives the compute service account Editor, delete that loop from `setup.sh`. |
 | A build fails with a permission error on storage or Artifact Registry | Wait a minute for the role grants to apply, then run `bash setup.sh` again. |
 | `reset.sh` fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |

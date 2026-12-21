@@ -15,6 +15,14 @@ Everything for Module 1 is in this folder. The clip 5 demo is self-contained: it
 
 Run these in Cloud Shell, from `m1/setup`. Nothing here is recorded.
 
+**Before you start:** the project needs a linked billing account, or `setup.sh` fails at its first step. Check with:
+
+```bash
+gcloud billing projects describe $(gcloud config get-value project) --format='value(billingEnabled)'   # expect True
+```
+
+The full list of requirements and fixes is in [`m1_demo_tasks.md`](m1_demo_tasks.md#requirements).
+
 1. **Set your project.** The scripts use your current `gcloud` project. Check it with `gcloud config get-value project`, or change it with `gcloud config set project YOUR_PROJECT_ID`.
 2. **One-time setup:** enable the APIs, create the `m1-demo` image repository, and build `checkout:v1` and `checkout:v2`. This takes a few minutes.
 
