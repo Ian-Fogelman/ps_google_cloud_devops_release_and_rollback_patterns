@@ -92,9 +92,9 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
    bash load.sh
    ```
 
-   Leave it running, off screen, for at least 10 minutes before you record, so the **Metrics** tab shows data. It prints one line and then stays quiet.
+   Leave it running, off screen, for at least 10 minutes before you record, so **Observability > Metrics** shows data. It prints one line and then stays quiet.
 
-4. **Set up the browser.** Set the zoom to 125-150%, close unrelated tabs, and turn off notifications. Open **Cloud Run > Services > checkout > Revisions**. Check that there's one revision at 100% traffic.
+4. **Set up the browser.** Set the zoom to 125-150%, close unrelated tabs, and turn off notifications. Open **Cloud Run > Services > checkout > Revision History**. Check that there's one revision at 100% traffic.
 
 5. **Dry run (first take only).** Run through all of the steps below once without recording. Console labels change from time to time, so check that each button and field matches what you see. Look for **Manage revision URLs (tags)** first. Then run `bash reset.sh` again, so the take starts clean.
 
@@ -109,13 +109,13 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 | `PERMISSION_DENIED` when granting roles | You need Owner, or ask someone to grant the three roles in `setup.sh`. If your project already gives the compute service account Editor, delete that loop from `setup.sh`. |
 | `gcloud.builds.submit` fails with `PERMISSION_DENIED: The caller does not have permission`, or a build fails with a permission error on storage or Artifact Registry | On a new project, Cloud Build and the role grants take a few minutes to take effect. `setup.sh` retries each build 4 times, 60 seconds apart. If it still fails, wait a few minutes and run `bash setup.sh` again. |
 | `reset.sh` fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |
-| The **Metrics** tab is empty | `load.sh` isn't running, or hasn't run long enough. Wait a few minutes. |
+| **Observability > Metrics** is empty | `load.sh` isn't running, or hasn't run long enough. Wait a few minutes. |
 
 ## Steps
 
 ### Present the Brief (about 25 s)
 
-**Do:** Start on the `checkout` service's **Revisions** tab. Point to the single revision taking 100% of traffic.
+**Do:** Start on the `checkout` service's **Revision History** tab. Point to the single revision taking 100% of traffic.
 
 **Say:**
 
@@ -125,7 +125,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 ### Choose the Pattern (about 45 s)
 
-**Do:** Stay on the **Revisions** tab.
+**Do:** Stay on the **Revision History** tab.
 
 **Say:**
 
@@ -141,7 +141,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 1. Click the v1 revision's name to open its details.
 2. Point to the revision name and the container image, `checkout:v1`.
-3. Go back to the **Revisions** tab.
+3. Go back to the **Revision History** tab.
 
 **Say:**
 
@@ -155,7 +155,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 2. Next to **Container image URL**, click **Select**. Choose **Artifact Registry**, open `m1-demo`, then `checkout`, and select the `v2` tag.
 3. Clear the **Serve this revision immediately** checkbox.
 4. Click **Deploy**. Cut the wait out in editing.
-5. Back on the **Revisions** tab, show the new revision at 0% traffic.
+5. Back on the **Revision History** tab, show the new revision at 0% traffic.
 
 **Say:**
 
@@ -165,9 +165,9 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 **Do:**
 
-1. On the **Revisions** tab, open the actions menu (⋮) for the new revision and select **Manage revision URLs (tags)**.
+1. On the **Revision History** tab, open the actions menu (⋮) for the new revision and select **Manage revision URLs (tags)**.
 2. Add the tag `canary`, then click **Save**.
-3. Copy the new revision URL, which starts with `https://canary---checkout-`, and open it in a new tab. Show that version 2 responds.
+3. Copy the new revision URL, which starts with `https://canary---checkout-` (the tagged URL uses a different format from the service URL at the top of the page), and open it in a new tab. Show that version 2 responds.
 4. Go back to the console tab.
 
 **Say:**
@@ -181,8 +181,8 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 1. Click **Manage traffic**.
 2. Set the v1 revision to **90** and the v2 revision to **10**.
 3. Click **Save**.
-4. On the **Revisions** tab, show the 90/10 split.
-5. Open the **Metrics** tab. Point to request count, request latency and the count of 5xx responses.
+4. On the **Revision History** tab, show the 90/10 split.
+5. Open the **Observability** tab, then **Metrics**. Point to request count, request latency and the count of 5xx responses.
 
 **Say:**
 
@@ -192,7 +192,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 **Do:**
 
-1. Go back to the **Revisions** tab and click **Manage traffic**.
+1. Go back to the **Revision History** tab and click **Manage traffic**.
 2. Set both revisions to **50**.
 3. Click **Save**, then show the 50/50 split.
 
@@ -219,7 +219,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 1. Click **Manage traffic**.
 2. Set the v1 revision to **100** and the v2 revision to **0**.
 3. Click **Save**.
-4. On the **Revisions** tab, show v1 back at 100%. Point out that v2 still exists, at 0%, with its `canary` tag.
+4. On the **Revision History** tab, show v1 back at 100%. Point out that v2 still exists, at 0%, with its `canary` tag.
 
 **Say:**
 
@@ -227,7 +227,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 
 ### Wrap Up (about 45 s)
 
-**Do:** Hold on the **Revisions** tab for a few seconds.
+**Do:** Hold on the **Revision History** tab for a few seconds.
 
 **Say:**
 
@@ -267,7 +267,7 @@ bash cleanup.sh
 
 - [ ] `setup.sh` has run, and `m1-demo/checkout:v1` and `v2` are in Artifact Registry.
 - [ ] `reset.sh` has run: the `checkout` service has one revision, v1, taking 100% of traffic.
-- [ ] `load.sh` has been running for at least 10 minutes, and the **Metrics** tab shows data.
+- [ ] `load.sh` has been running for at least 10 minutes, and **Observability > Metrics** shows data.
 - [ ] The Globomantics notice is spoken at the start.
 - [ ] Every button and field named on this page matches the console in your dry run.
 - [ ] The worksheet path `m1/decision_worksheet.md` matches the Resources slide in Module 3.

@@ -36,7 +36,7 @@ The full list of requirements and fixes is in [`m1_demo_tasks.md`](m1_demo_tasks
    bash reset.sh
    ```
 
-4. **Start the load:** in a second Cloud Shell tab that stays off screen, start sending requests. Start it at least 10 minutes before recording, so the **Metrics** tab has data.
+4. **Start the load:** in a second Cloud Shell tab that stays off screen, start sending requests. Start it at least 10 minutes before recording, so **Observability > Metrics** has data.
 
    ```bash
    bash load.sh

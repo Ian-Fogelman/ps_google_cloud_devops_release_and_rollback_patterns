@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 3: send steady requests so the Metrics tab has data. Start it at least
+# Step 3: send steady requests so Observability > Metrics has data. Start it at least
 # 10 minutes before recording, keep it off screen, and press Ctrl+C to stop.
 set -uo pipefail
 cd "$(dirname "$0")"
