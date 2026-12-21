@@ -27,13 +27,13 @@ Do all of this off camera. Part A runs once per project. Part B runs before ever
 
    You should see `cleanup.sh  cloudbuild.yaml  Dockerfile  env.sh  load.sh  main.py  reset.sh  setup.sh`.
 
-2. **Set your project.** Open `env.sh` and replace `your-project-id` with your project ID:
+2. **Check your project.** The scripts use your current `gcloud` project, so there's nothing to edit. Check that it's the right one:
 
    ```bash
-   nano env.sh   # or: cloudshell edit env.sh
+   gcloud config get-value project
    ```
 
-   Leave `REGION=us-central1`. The run sheet assumes it.
+   If it's blank or wrong, run `gcloud config set project YOUR_PROJECT_ID`. Each script prints `Using project ...` when it starts.
 
 3. **Run the setup script.** It enables the APIs, creates the `m1-demo` repository, grants Cloud Build the roles it needs, and builds `checkout:v1` and `checkout:v2`. If Cloud Shell asks you to authorize, click **Authorize**.
 
@@ -90,7 +90,7 @@ Do all of this off camera. Part A runs once per project. Part B runs before ever
 
 | Problem | Fix |
 |---|---|
-| `Edit PROJECT_ID in m1/setup/env.sh first.` | Step A2 wasn't done. |
+| `No project set.` | Run `gcloud config set project YOUR_PROJECT_ID`, then run the script again. |
 | `PERMISSION_DENIED` when granting roles | You need Owner, or ask someone to grant the three roles in `setup.sh`. If your project already gives the compute service account Editor, delete that loop from `setup.sh`. |
 | A build fails with a permission error on storage or Artifact Registry | Wait a minute for the role grants to apply, then run `bash setup.sh` again. |
 | `reset.sh` fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |
