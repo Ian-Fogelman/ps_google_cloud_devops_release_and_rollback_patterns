@@ -51,9 +51,22 @@ for ROLE in roles/artifactregistry.writer roles/logging.logWriter roles/storage.
     --role="$ROLE" --condition=None --quiet >/dev/null
 done
 
+# On a new project, Cloud Build and the role grants above can take a few
+# minutes to take effect, and builds fail with PERMISSION_DENIED until they do.
+# Retry each build up to 4 times, 60 seconds apart.
 for V in v1 v2; do
-  echo "Building checkout:$V..."
-  gcloud builds submit --config=cloudbuild.yaml --substitutions="_IMAGE=$IMAGE:$V,_VERSION=$V" .
+  for ATTEMPT in 1 2 3 4; do
+    echo "Building checkout:$V (attempt $ATTEMPT of 4)..."
+    if gcloud builds submit --config=cloudbuild.yaml --substitutions="_IMAGE=$IMAGE:$V,_VERSION=$V" .; then
+      break
+    fi
+    if [ "$ATTEMPT" = 4 ]; then
+      echo "The build failed 4 times. See \"If Something Fails\" in m1/m1_demo_tasks.md." >&2
+      exit 1
+    fi
+    echo "Build failed. Cloud Build may still be setting up on a new project. Retrying in 60 seconds..." >&2
+    sleep 60
+  done
 done
 
 echo "Done. Images: $IMAGE:v1 and $IMAGE:v2. Next: bash reset.sh"

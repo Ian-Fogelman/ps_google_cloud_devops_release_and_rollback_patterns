@@ -107,7 +107,7 @@ The demo costs a few cents: Cloud Run scales to zero and the images are small. R
 | `gcloud billing accounts list` shows `Listed 0 items` | Your Google account can't see a billing account. Create one in the console, or get **Billing Account User** on an existing one. Check `gcloud config get-value account` is the account you expect. |
 | Billing link fails with a quota error | The billing account has the maximum number of linked projects. Unlink a project you no longer use, or request a quota increase. |
 | `PERMISSION_DENIED` when granting roles | You need Owner, or ask someone to grant the three roles in `setup.sh`. If your project already gives the compute service account Editor, delete that loop from `setup.sh`. |
-| A build fails with a permission error on storage or Artifact Registry | Wait a minute for the role grants to apply, then run `bash setup.sh` again. |
+| `gcloud.builds.submit` fails with `PERMISSION_DENIED: The caller does not have permission`, or a build fails with a permission error on storage or Artifact Registry | On a new project, Cloud Build and the role grants take a few minutes to take effect. `setup.sh` retries each build 4 times, 60 seconds apart. If it still fails, wait a few minutes and run `bash setup.sh` again. |
 | `reset.sh` fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |
 | The **Metrics** tab is empty | `load.sh` isn't running, or hasn't run long enough. Wait a few minutes. |
 
