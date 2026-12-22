@@ -2,7 +2,7 @@
 # Step 1, once per project: enable APIs, create the image repository,
 # and build the checkout v1 and v2 images. Safe to run again.
 #
-# Requirements (see "Requirements" in m1/m1_demo_tasks.md):
+# Requirements (see "Requirements" in m1/m1_demo.md):
 #   - A project selected in gcloud:   gcloud config get-value project
 #   - Billing linked to that project: gcloud billing projects describe PROJECT_ID
 #     (create a billing account in the console if "gcloud billing accounts list" is empty,
@@ -61,7 +61,7 @@ for V in v1 v2; do
       break
     fi
     if [ "$ATTEMPT" = 4 ]; then
-      echo "The build failed 4 times. See \"If Something Fails\" in m1/m1_demo_tasks.md." >&2
+      echo "The build failed 4 times. See \"If Something Fails\" in m1/m1_demo.md." >&2
       exit 1
     fi
     echo "Build failed. Cloud Build may still be setting up on a new project. Retrying in 60 seconds..." >&2
@@ -69,4 +69,4 @@ for V in v1 v2; do
   done
 done
 
-echo "Done. Images: $IMAGE:v1 and $IMAGE:v2. Next: bash reset.sh"
+echo "Done. Images: $IMAGE:v1 and $IMAGE:v2. Next: deploy v1."
