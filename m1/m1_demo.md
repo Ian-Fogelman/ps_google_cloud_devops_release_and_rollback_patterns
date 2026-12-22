@@ -165,6 +165,22 @@ A tag gives the new revision its own URL, so you can test version 2 directly bef
 7. Open the **Observability** tab, then **Metrics**. Watch request count, request latency and the count of 5xx responses. If latency stays flat and there are no 5xx responses, the canary holds.
 8. To see only the canary's logs, open **Observability**, then [**Logs**](https://console.cloud.google.com/run/detail/us-central1/checkout/observability/logs), and filter on the v2 revision name.
 
+> **Check the split from Cloud Shell:** this sends 100 requests to the service URL and counts how many each version answered. If `load.sh` is running, use a different Cloud Shell tab (**+**).
+>
+> ```bash
+> URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
+> for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
+> ```
+>
+> At 90/10 you should see something like:
+>
+> ```text
+>      90 Globomantics Checkout API v1
+>      10 Globomantics Checkout API v2
+> ```
+>
+> Each request is routed at random, so 85/15 or 93/7 is normal. To see the exact split Cloud Run has set, run `gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"`. Run the count again after each traffic change in steps 6-8. The `URL` line only needs to run once per Cloud Shell tab.
+
 > **Tip:** The **Manage traffic** panel keeps the option you used last. If it opens on **Send all traffic to one revision**, switch to **Split traffic across multiple revisions** before you change the numbers. The Traffic boxes must add up to 100, or **Save** fails.
 
 > **Check logs for the new revision:** The v2 revision name is in the **Name** column (for example, `checkout-00002-tkt`; the suffix changes with every deploy). Any of these work:
@@ -191,11 +207,25 @@ A tag gives the new revision its own URL, so you can test version 2 directly bef
 
 Each step is a check: if latency or errors move, stop here. If they stay flat, keep going.
 
+> **Check the split from Cloud Shell:** expect about 50 replies from each version.
+>
+> ```bash
+> for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
+> ```
+>
+> If nothing prints, set `URL` first, as in step 5.
+
 ### 7. Promote to 100%
 
 1. Click **Manage traffic**.
 2. In **Split traffic across multiple revisions**, set **Traffic 2** (v2) to **100** and **Traffic 1** (v1) to **0**. Selecting **Send all traffic to one revision** and choosing v2 also works.
 3. Click **Save**. v2 now takes all of the traffic, but v1 is still listed, at 0%. The rollback point doesn't go away when the release finishes.
+
+> **Check the split from Cloud Shell:** expect all 100 replies from `v2`.
+>
+> ```bash
+> for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
+> ```
 
 ### 8. Roll Back to the Prior Revision
 
@@ -207,6 +237,12 @@ Say a problem shows up an hour later. Rollback is one traffic change.
 4. On the **Revision History** tab, check that v1 is back at 100%. v2 still exists, at 0%, with its `canary` tag.
 
 Nothing is redeployed and nothing is rebuilt. Version 2 is still there with its tag, so the team can debug it without any users on it.
+
+> **Check the split from Cloud Shell:** expect all 100 replies from `v1` again.
+>
+> ```bash
+> for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
+> ```
 
 > **Tip:** This is your rollback pattern at any stage of the release, not only after you promote. If something goes wrong at 10%, at 50% or at 100%, open **Manage traffic** and send 100% of the traffic to the first version, the known-good revision. Then work out what went wrong, fix it, and deploy a new candidate the same way: with no traffic first, then a small canary slice.
 
