@@ -180,24 +180,10 @@ A tag gives the new revision its own URL, so you can test version 2 directly bef
 > ```
 >
 > Each request is routed at random, so 85/15 or 93/7 is normal. To see the exact split Cloud Run has set, run `gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"`. Run the count again after each traffic change in steps 6-8. The `URL` line only needs to run once per Cloud Shell tab.
+>
+> There are other ways to check which version answers, such as Metrics Explorer or Logs Explorer in the console. For simplicity, this demo uses only this command.
 
 > **Tip:** The **Manage traffic** panel keeps the option you used last. If it opens on **Send all traffic to one revision**, switch to **Split traffic across multiple revisions** before you change the numbers. The Traffic boxes must add up to 100, or **Save** fails.
-
-> **Check logs for the new revision:** The v2 revision name is in the **Name** column (for example, `checkout-00002-tkt`; the suffix changes with every deploy). Any of these work:
->
-> - **On the service page:** open the **Observability** tab, then **Logs**, and filter on the revision name.
-> - **In Logs Explorer:** run this query:
->
->   ```
->   resource.type="cloud_run_revision"
->   resource.labels.service_name="checkout"
->   resource.labels.revision_name="checkout-00002-tkt"
->   ```
->
->   Add `severity>=ERROR` to show only errors.
-> - **From Cloud Shell:** see step 5 in [Check Your Work from Cloud Shell](#check-your-work-from-cloud-shell).
->
-> Logs only appear once v2 gets traffic. At 0% (before this step), the canary has no request logs unless you call its tagged URL.
 
 ### 6. Shift to 50%
 
