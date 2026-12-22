@@ -38,12 +38,15 @@ Check all of these before you run anything. `setup.sh` stops at its first comman
 
 ### One-Time Setup (about 10 min)
 
-1. **Get the files into Cloud Shell.** Either clone the course repo, or use **More (⋮) > Upload > Folder** to upload `m1/setup`. Then go to the folder:
+1. **Get the files into Cloud Shell.** Clone the course repo, then go to the Module 1 setup folder:
 
    ```bash
-   cd ~/setup   # the folder that holds setup.sh; if you cloned the repo, ~/<repo>/m1/setup
+   git clone https://github.com/Ian-Fogelman/ps_google_cloud_devops_release_and_rollback_patterns.git
+   cd ps_google_cloud_devops_release_and_rollback_patterns/m1/setup
    ls
    ```
+
+   If you've already cloned it, run `git pull` in the repo folder instead, to get the latest files.
 
    You should see `cleanup.sh  cloudbuild.yaml  Dockerfile  env.sh  load.sh  main.py  reset.sh  setup.sh`.
 
