@@ -212,20 +212,26 @@ You can confirm each step from Cloud Shell. If `load.sh` is running, use a diffe
 
    ```bash
    URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
-   CANARY_URL="https://canary---${URL#https://}"
+   CANARY_URL=$(gcloud run services describe checkout --region=us-central1 --format=json | jq -r '.status.traffic[] | select(.tag=="canary") | .url')
    REV=$(gcloud run services describe checkout --region=us-central1 --format='value(status.latestCreatedRevisionName)')
    echo "$URL"; echo "$CANARY_URL"; echo "$REV"
    ```
 
-   You should see the service URL, the tagged URL (`https://canary---checkout-<hash>-uc.a.run.app`) and the v2 revision name. If the tagged URL doesn't match the one in the console, copy it from the `canary` tag on the **Revision History** tab instead.
+   You should see the service URL, the tagged URL (`https://canary---checkout-<hash>-uc.a.run.app`) and the v2 revision name. The tagged URL comes from Cloud Run's own list of tags, so it's blank if v2 isn't tagged `canary` yet.
 
 2. **Call v2 through its tagged URL.** This works whatever the traffic split is, even at 0%:
 
    ```bash
-   curl -s "$CANARY_URL"; echo
+   curl -sS "$CANARY_URL"; echo
    ```
 
-   You should see `Globomantics Checkout API v2`.
+   You should see `Globomantics Checkout API v2`. If you see only a blank line, check that v2 is tagged:
+
+   ```bash
+   gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"
+   ```
+
+   If no entry has `tag: canary`, tag v2 (step 4), then set the variables again. Variables only last for one Cloud Shell tab, so set them again in a new tab too.
 
 3. **Check the split on real traffic.** This sends 100 requests to the service URL and counts the replies from each version:
 
