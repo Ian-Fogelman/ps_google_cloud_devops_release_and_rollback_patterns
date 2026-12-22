@@ -99,9 +99,10 @@ Run these each time you start the demo. To start over at any point, run `reset.s
 
    You should see `Globomantics Checkout API v1`.
 
-3. **Start the load (optional).** To see data in **Observability > Metrics**, open a second Cloud Shell tab (**+**), go to the same folder, and run:
+3. **Start the load (optional).** To see data in **Observability > Metrics**, open a second Cloud Shell tab (**+**). A new tab starts in your home folder, so go to the setup folder first:
 
    ```bash
+   cd ~/ps_google_cloud_devops_release_and_rollback_patterns/m1/setup
    bash load.sh
    ```
 
