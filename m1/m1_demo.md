@@ -26,6 +26,14 @@ Check all of these before you run anything. `setup.sh` stops at its first comman
 | Owner role on the project | You created the project, or **IAM & Admin > IAM** lists you as Owner | Ask the project owner. Without Owner, you need rights to enable APIs, create Artifact Registry repositories, grant IAM roles and deploy to Cloud Run. |
 | Public Cloud Run services allowed | No organization policy blocks `allUsers`. Personal Gmail projects have no organization, so they're fine. | Use a project outside the organization, or one without that policy. |
 
+> **Note:** Your project must be linked to a billing account before the setup script can enable Cloud Run, Artifact Registry and Cloud Build. A [Google Cloud free trial](https://cloud.google.com/free) account works: the demo costs a few cents, which come out of the trial credit. To check which billing account your project uses, run:
+>
+> ```bash
+> gcloud billing projects describe $(gcloud config get-value project)
+> ```
+>
+> `billingEnabled: true` means the project is linked, and `billingAccountName` shows the account. You can also see this in the console, on the **Billing** card of the project dashboard.
+
 ## Set Up
 
 ### One-Time Setup (about 10 min)
