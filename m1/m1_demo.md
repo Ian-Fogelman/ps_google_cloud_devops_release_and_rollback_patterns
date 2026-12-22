@@ -137,7 +137,7 @@ This revision is your rollback point. Cloud Run keeps it after you deploy, so yo
 2. Under **Container settings**, next to **Container image URL** (it shows `…/m1-demo/checkout:v1`), click **Select**. In the **Select container image from Artifact Registry** panel, expand `us-central1-docker.pkg.dev/<your-project>/m1-demo`, then `checkout`. Select the row tagged `v2`, then click **Select**.
 
    The image URL changes to `…/m1-demo/checkout@sha256:…` (the v2 digest), and the tab name changes to **Containers \***. At the top right, the page shows **Changes have been made at …** with **Cancel** and **View diff & redeploy**.
-3. Click **View diff & redeploy**. The **Review changes to be deployed** panel opens. Under **Container**, the **Image** row shows **Current:** `…/checkout:v1` and **New:** `…/checkout@sha256:…`.
+3. Click **View diff & redeploy**. The **Review changes to be deployed** panel opens. Under **Container**, the **Image** row shows **Current:** `…/checkout:v1` and **New:** `…/checkout@sha256:…`. The console shows the v2 image by its digest, not its tag. If you're not sure you picked v2, click **Close**, then **Select** again and choose the row tagged `v2`.
 4. At the bottom of the panel, clear the **Serve this revision immediately** checkbox. It's selected by default, and its help text says 100% of the traffic moves to the new revision.
 
    > **Important:** This is a canary release, so v2 must start with 0% of the traffic. If you leave the checkbox selected, v2 gets 100% of the traffic as soon as it deploys, which is a full replacement, not a canary. Check that the box is clear before you deploy.
@@ -149,6 +149,8 @@ This revision is your rollback point. Cloud Run keeps it after you deploy, so yo
 ### 4. Tag and Test the New Revision
 
 A tag gives the new revision its own URL, so you can test version 2 directly before any users see it.
+
+> **Note:** You add tags on the **Revision History** tab, not the **Containers** tab. A tag belongs to a revision, so v2 has to be deployed (step 3) before you can tag it.
 
 1. On the **Revision History** tab, find the new revision. Open its actions menu (⋮) and select **Manage revision URLs (tags)**, or click **+** in its **Revision tags** column.
 2. Add the tag `canary`, then click **Save**.
@@ -204,6 +206,8 @@ Say a problem shows up an hour later. Rollback is one traffic change.
 
 Nothing is redeployed and nothing is rebuilt. Version 2 is still there with its tag, so the team can debug it without any users on it.
 
+> **Tip:** This is your rollback pattern at any stage of the release, not only after you promote. If something goes wrong at 10%, at 50% or at 100%, open **Manage traffic** and send 100% of the traffic to the first version, the known-good revision. Then work out what went wrong, fix it, and deploy a new candidate the same way: with no traffic first, then a small canary slice.
+
 ## Check Your Work from Cloud Shell
 
 You can confirm each step from Cloud Shell. If `load.sh` is running, use a different Cloud Shell tab (**+**).
@@ -225,7 +229,7 @@ You can confirm each step from Cloud Shell. If `load.sh` is running, use a diffe
    curl -sS "$CANARY_URL"; echo
    ```
 
-   You should see `Globomantics Checkout API v2`. If you see only a blank line, check that v2 is tagged:
+   You should see `Globomantics Checkout API v2`. If you see `curl: (3) URL rejected: Malformed input to a URL function`, `CANARY_URL` is blank. If you see only a blank line, check that v2 is tagged:
 
    ```bash
    gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"
