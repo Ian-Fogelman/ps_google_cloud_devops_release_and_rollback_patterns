@@ -69,4 +69,4 @@ for V in v1 v2; do
   done
 done
 
-echo "Done. Images: $IMAGE:v1 and $IMAGE:v2. Next: bash reset.sh"
+echo "Done. Images: $IMAGE:v1 and $IMAGE:v2. Next: deploy v1."

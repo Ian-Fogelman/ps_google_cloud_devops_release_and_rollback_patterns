@@ -34,19 +34,18 @@ Check all of these before you run anything. `setup.sh` stops at its first comman
 >
 > `billingEnabled: true` means the project is linked, and `billingAccountName` shows the account. You can also see this in the console, on the **Billing** card of the project dashboard.
 
-## Set Up
+## Set Up (about 15 min)
 
-### One-Time Setup (about 10 min)
+These steps start from a fresh project and a fresh Cloud Shell. To run the demo a second time, see [Run the Demo Again](#run-the-demo-again) at the end.
 
-1. **Get the files into Cloud Shell.** Clone the course repo, then go to the Module 1 setup folder:
+1. **Get the files into Cloud Shell.** Clone the course repo from your home folder, then go to the Module 1 setup folder:
 
    ```bash
+   cd ~
    git clone https://github.com/Ian-Fogelman/ps_google_cloud_devops_release_and_rollback_patterns.git
    cd ps_google_cloud_devops_release_and_rollback_patterns/m1/setup
    ls
    ```
-
-   If you've already cloned it, run `git pull` in the repo folder instead, to get the latest files.
 
    You should see `cleanup.sh  cloudbuild.yaml  Dockerfile  env.sh  load.sh  main.py  reset.sh  setup.sh`.
 
@@ -67,10 +66,8 @@ Check all of these before you run anything. `setup.sh` stops at its first comman
    It takes about 5 minutes. Two builds run, and each ends with `STATUS: SUCCESS`. The last line is:
 
    ```text
-   Done. Images: us-central1-docker.pkg.dev/<project>/m1-demo/checkout:v1 and ...:v2. Next: bash reset.sh
+   Done. Images: us-central1-docker.pkg.dev/<project>/m1-demo/checkout:v1 and ...:v2. Next: deploy v1.
    ```
-
-   It's safe to run again if it fails partway.
 
 4. **Check the images.** You should see two rows for `checkout`, one tagged `v1` and one tagged `v2`:
 
@@ -79,36 +76,32 @@ Check all of these before you run anything. `setup.sh` stops at its first comman
    gcloud artifacts docker images list $REGION-docker.pkg.dev/$PROJECT_ID/$REPO --include-tags
    ```
 
-### Start the Service (about 2 min)
-
-Run these each time you start the demo. To start over at any point, run `reset.sh` again.
-
-1. **Reset the service.** This deletes `checkout` if it exists and deploys v1 fresh:
+5. **Deploy v1.** This creates the `checkout` service, running the v1 image, open to the public:
 
    ```bash
-   bash reset.sh
+   gcloud run deploy checkout --image=$IMAGE:v1 --region=$REGION --allow-unauthenticated --quiet
    ```
 
-   The output ends with one revision, such as `checkout-00001-abc`, and `Ready.`
+   It takes about a minute, and ends with the service URL. If you opened a new Cloud Shell tab since step 4, run `source env.sh` first.
 
-2. **Check v1 responds:**
+6. **Check v1 responds:**
 
    ```bash
-   curl $(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
+   curl -s $(gcloud run services describe checkout --region=us-central1 --format='value(status.url)'); echo
    ```
 
-   You should see `Globomantics Checkout API v1`.
+   You should see `Globomantics Checkout API v1`. The app doesn't end its reply with a new line, so the `echo` puts your prompt back on its own line. Without it, the reply runs straight into the prompt and is easy to miss.
 
-3. **Start the load (optional).** To see data in **Observability > Metrics**, open a second Cloud Shell tab (**+**). A new tab starts in your home folder, so go to the setup folder first:
+7. **Start the load (optional).** To see data in **Observability > Metrics**, open a second Cloud Shell tab (**+**). A new tab starts in your home folder, so go to the setup folder first:
 
    ```bash
    cd ~/ps_google_cloud_devops_release_and_rollback_patterns/m1/setup
    bash load.sh
    ```
 
-   Leave it running for about 10 minutes before you look at the metrics. It prints one line and then stays quiet. Stop it with Ctrl+C when you're done. To check that the requests are arriving, open the service's [Observability > Logs](https://console.cloud.google.com/run/detail/us-central1/checkout/observability/logs) page. It opens for the project selected in the console.
+   Leave it running for about 10 minutes before you look at the metrics. It prints one line and then stays quiet. To check that the requests are arriving, open the service's [Observability > Logs](https://console.cloud.google.com/run/detail/us-central1/checkout/observability/logs) page. It opens for the project selected in the console.
 
-4. **Open the service.** In the console, open **Cloud Run > Services > checkout > Revision History**. There should be one revision taking 100% of the traffic.
+8. **Open the service.** In the console, open **Cloud Run > Services > checkout > Revision History**. There should be one revision, such as `checkout-00001-abc`, taking 100% of the traffic.
 
 ## Steps
 
@@ -215,7 +208,7 @@ Nothing is redeployed and nothing is rebuilt. Version 2 is still there with its 
 
 You can confirm each step from Cloud Shell. If `load.sh` is running, use a different Cloud Shell tab (**+**).
 
-1. **Set the variables.** Run this after [step 3](#3-deploy-version-2-with-no-traffic) (deploy v2) and [step 4](#4-tag-and-test-the-new-revision) (tag it `canary`). Revision names change with every `reset.sh`, so set the variables again after a reset:
+1. **Set the variables.** Run this after [step 3](#3-deploy-version-2-with-no-traffic) (deploy v2) and [step 4](#4-tag-and-test-the-new-revision) (tag it `canary`):
 
    ```bash
    URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
@@ -275,10 +268,37 @@ You can confirm each step from Cloud Shell. If `load.sh` is running, use a diffe
 | `gcloud billing accounts list` shows `Listed 0 items` | Your Google account can't see a billing account. Create one in the console, or get **Billing Account User** on an existing one. Check `gcloud config get-value account` is the account you expect. |
 | Billing link fails with a quota error | The billing account has the maximum number of linked projects. Unlink a project you no longer use, or request a quota increase. |
 | `PERMISSION_DENIED` when granting roles | You need Owner, or ask someone to grant the three roles in `setup.sh`. If your project already gives the compute service account Editor, delete that loop from `setup.sh`. |
-| `gcloud.builds.submit` fails with `PERMISSION_DENIED: The caller does not have permission`, or a build fails with a permission error on storage or Artifact Registry | On a new project, Cloud Build and the role grants take a few minutes to take effect. `setup.sh` retries each build 4 times, 60 seconds apart. If it still fails, wait a few minutes and run `bash setup.sh` again. |
-| `reset.sh` fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |
+| `gcloud.builds.submit` fails with `PERMISSION_DENIED: The caller does not have permission`, or a build fails with a permission error on storage or Artifact Registry | On a new project, Cloud Build and the role grants take a few minutes to take effect. `setup.sh` retries each build 4 times, 60 seconds apart. If it still fails, wait a few minutes and run `bash setup.sh` again. It's safe to run again. |
+| `gcloud run deploy` says `IMAGE` or `REGION` is empty, or `Image '' not found` | The variables aren't set in this Cloud Shell tab. Run `source env.sh` from `m1/setup`, then deploy again. |
+| Deploying v1 fails with `allUsers` or an organization policy error | Your organization blocks public services. Use another project. |
 | **Observability > Metrics** is empty | `load.sh` isn't running, or hasn't run long enough. Wait a few minutes. |
 | A button or label doesn't match these steps | The Cloud Run console changes from time to time. Look for the same action under a nearby button or the ⋮ menu. |
+
+## Run the Demo Again
+
+To run the demo a second time, start from v1 again. You don't need to run `setup.sh` again: the images are still in Artifact Registry.
+
+1. **Get the latest files.** If you've already cloned the repo, update it instead of cloning again:
+
+   ```bash
+   cd ~/ps_google_cloud_devops_release_and_rollback_patterns
+   git pull
+   cd m1/setup
+   ```
+
+2. **Stop the load.** If `load.sh` is running, press Ctrl+C in its tab. Requests fail while the service is being replaced.
+
+3. **Reset the service.** This deletes `checkout`, with all of its revisions, its `canary` tag and its traffic split, then deploys v1 fresh:
+
+   ```bash
+   bash reset.sh
+   ```
+
+   The output ends with one revision, such as `checkout-00001-abc`, and `Ready.` The service URL stays the same.
+
+4. **Start the load again (optional)**, as in [Set Up](#set-up-about-15-min) step 7.
+
+5. **Go back to [step 1](#1-choose-the-pattern)** of the demo. Revision names change with every reset, so in [Check Your Work](#check-your-work-from-cloud-shell), set the variables again after you deploy and tag v2.
 
 ## Clean Up
 
@@ -286,8 +306,8 @@ First, stop `load.sh` with Ctrl+C if it's running. Then pick the cleanup that fi
 
 | You're | Run | What it deletes | To start again |
 |---|---|---|---|
-| Taking a break, and coming back to the demo soon | `bash cleanup.sh` | The `checkout` service. The v1 and v2 images stay, and cost only cents a month to store. | `bash reset.sh` (no need to run `setup.sh` again) |
-| Done with the module | `bash cleanup.sh --all` | The `checkout` service and the `m1-demo` image repository | `bash setup.sh`, then `bash reset.sh` |
+| Taking a break, and coming back to the demo soon | `bash cleanup.sh` | The `checkout` service. The v1 and v2 images stay, and cost only cents a month to store. | `bash reset.sh` (see [Run the Demo Again](#run-the-demo-again)) |
+| Done with the module | `bash cleanup.sh --all` | The `checkout` service and the `m1-demo` image repository | Start from [Set Up](#set-up-about-15-min) step 3 |
 
 To check that nothing is left, run:
 

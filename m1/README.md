@@ -29,10 +29,11 @@ The full list of requirements and fixes is in [`m1_demo.md`](m1_demo.md#requirem
    bash setup.sh
    ```
 
-3. **Each time you start:** delete the `checkout` service and deploy v1 fresh, so v1 is the only revision and takes 100% of traffic.
+3. **Deploy v1:** create the `checkout` service from the v1 image, so v1 is the only revision and takes 100% of traffic.
 
    ```bash
-   bash reset.sh
+   source env.sh
+   gcloud run deploy checkout --image=$IMAGE:v1 --region=$REGION --allow-unauthenticated --quiet
    ```
 
 4. **Start the load (optional):** in a second Cloud Shell tab, start sending requests. Give it about 10 minutes, so **Observability > Metrics** has data.
@@ -48,7 +49,7 @@ The full list of requirements and fixes is in [`m1_demo.md`](m1_demo.md#requirem
    bash cleanup.sh
    ```
 
-To run the demo again, run `reset.sh` and restart `load.sh`.
+To run the demo again, run `bash reset.sh` and restart `load.sh`. See [Run the Demo Again](m1_demo.md#run-the-demo-again).
 
 ## What gets created
 
@@ -60,4 +61,4 @@ To run the demo again, run `reset.sh` and restart `load.sh`.
 
 The demo uses its own repository, so it doesn't collide with the `demo/checkout` images that the Module 2 and Module 3 demos build.
 
-> **Note:** If your organization blocks public access to Cloud Run services, `reset.sh` deploys the service but fails to make it public. Use a project without that policy, or open the tagged URL with an identity token instead.
+> **Note:** If your organization blocks public access to Cloud Run services, the v1 deploy creates the service but fails to make it public. Use a project without that policy, or open the tagged URL with an identity token instead.
