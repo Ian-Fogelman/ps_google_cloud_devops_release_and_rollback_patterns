@@ -105,26 +105,22 @@ These steps start from a fresh project and a fresh Cloud Shell. To run the demo 
 
 ## Steps
 
-### 1. Choose the Pattern
+### 1. Introduce the Canary Release
 
-The brief: Globomantics runs its Checkout API on Cloud Run. One revision, running version 1, serves all of the traffic. Version 2 is ready to ship. Checkout is latency-sensitive and needs fast rollback.
+Globomantics runs its Checkout API on Cloud Run. Right now, one revision, running version 1, serves all of the traffic, and version 2 is ready to ship.
 
-Run the three criteria:
+In a canary release, the new version gets a small slice of real traffic first. If the canary stays healthy, you shift more traffic to it in steps, until it takes all of it. If it doesn't, you move the traffic back to the old version. Checkout takes payments and is latency-sensitive, so a small first slice limits how many customers a bad release can reach, and rollback stays fast.
 
-| Criterion | Checkout API |
-|---|---|
-| Change risk | High: it takes customer payments |
-| Validation time | Fast: traffic is steady, so errors show up in minutes |
-| Rollback urgency | High: latency-sensitive |
-| Can you split traffic? | Yes: Cloud Run revisions |
+Here's the plan:
 
-High risk, splittable traffic and fast validation point to traffic-shifting, starting with a small canary slice: canary, then shift.
-
-> **Tip:** Use the worksheet in [`decision_worksheet.md`](decision_worksheet.md) to score your own services.
+1. Mark the rollback point.
+2. Deploy version 2 with no traffic, and test it on its own URL.
+3. Send it 10%, then 50%, then 100% of the traffic.
+4. Roll back, to show how quickly you can recover.
 
 ### 2. Mark the Rollback Point
 
-1. On the **Revision History** tab, select the v1 revision (for example, `checkout-00001-abc`). Its details open next to the list.
+1. On the **Revision History** tab, select the v1 revision (for example, `checkout-00001-abc`). Its details open to the right of the list.
 2. Find **Image**. It shows `m1-demo/checkout@sha256:…`: the v1 image, pinned by its digest rather than its tag.
 
 This revision is your rollback point. Cloud Run keeps it after you deploy, so you can always move traffic back to it. Note its name.
@@ -137,7 +133,7 @@ This revision is your rollback point. Cloud Run keeps it after you deploy, so yo
 2. Under **Container settings**, next to **Container image URL** (it shows `…/m1-demo/checkout:v1`), click **Select**. In the **Select container image from Artifact Registry** panel, expand `us-central1-docker.pkg.dev/<your-project>/m1-demo`, then `checkout`. Select the row tagged `v2`, then click **Select**.
 
    The image URL changes to `…/m1-demo/checkout@sha256:…` (the v2 digest), and the tab name changes to **Containers \***. At the top right, the page shows **Changes have been made at …** with **Cancel** and **View diff & redeploy**.
-3. Click **View diff & redeploy**. The **Review changes to be deployed** panel opens. Under **Container**, the **Image** row shows **Current:** `…/checkout:v1` and **New:** `…/checkout@sha256:…`. The console shows the v2 image by its digest, not its tag. If you're not sure you picked v2, click **Close**, then **Select** again and choose the row tagged `v2`.
+3. Click **View diff & redeploy**. The **Review changes to be deployed** panel opens. Under **Container**, the **Image** row shows **Current:** `…/checkout:v1` and **New:** `…/checkout@sha256:…`. The console shows the v2 image by its digest, not its tag, and the digest changes every time `setup.sh` rebuilds the images. If you're not sure you picked v2, click **Close**, then **Select** again and choose the row tagged `v2`.
 4. At the bottom of the panel, clear the **Serve this revision immediately** checkbox. It's selected by default, and its help text says 100% of the traffic moves to the new revision.
 
    > **Important:** This is a canary release, so v2 must start with 0% of the traffic. If you leave the checkbox selected, v2 gets 100% of the traffic as soon as it deploys, which is a full replacement, not a canary. Check that the box is clear before you deploy.
@@ -152,34 +148,39 @@ A tag gives the new revision its own URL, so you can test version 2 directly bef
 
 > **Note:** You add tags on the **Revision History** tab, not the **Containers** tab. A tag belongs to a revision, so v2 has to be deployed (step 3) before you can tag it.
 
-1. On the **Revision History** tab, find the new revision. Open its actions menu (⋮) and select **Manage revision URLs (tags)**, or click **+** in its **Revision tags** column.
+1. On the **Revision History** tab, find the new revision. Click **+** in its **Revision tags** column, or open its actions menu (⋮) and select **Manage revision URLs (tags)**.
 2. Add the tag `canary`, then click **Save**.
 3. Copy the new revision URL and open it in a new tab. It looks like `https://canary---checkout-<hash>-uc.a.run.app/`, a different format from the service URL at the top of the page. The page shows `Globomantics Checkout API v2`, while the main service URL still shows `Globomantics Checkout API v1`.
+4. Go back to the console tab.
 
 ### 5. Send 10% to the Canary
 
 1. On the **Revision History** tab, next to **Revisions**, click **Manage traffic**. The **Manage traffic** panel opens on the right.
 2. Select **Split traffic across multiple revisions**. Two rows appear, each with a **Revision** list and a **Traffic** box (%).
 3. Set **Revision 1** to the v1 revision (`checkout-00001-…`, marked **Serving**) and **Traffic 1** to **90**.
-4. Set **Revision 2** to the v2 revision (`checkout-00002-…`) and **Traffic 2** to **10**.
+4. Set **Revision 2** to the v2 revision (`checkout-00002-…`) and **Traffic 2** to **10**. Use **+ Add revision** only if you need a third row.
 5. Click **Save**.
-6. In the **Traffic** column, check the 90/10 split: v2 at **10%** with the `canary` tag, and v1 at **90%**.
+6. In the **Traffic** column on the **Revision History** tab, check the 90/10 split: `checkout-00002-…` at **10%** with the `canary` tag, and `checkout-00001-…` at **90%**. The status bar above the tabs reads **Migrating traffic**, with **Updating service** and **Routing traffic** both **Completed**.
 7. Open the **Observability** tab, then **Metrics**. Watch request count, request latency and the count of 5xx responses. If latency stays flat and there are no 5xx responses, the canary holds.
+8. To see only the canary's logs, open **Observability**, then [**Logs**](https://console.cloud.google.com/run/detail/us-central1/checkout/observability/logs), and filter on the v2 revision name.
 
 > **Tip:** The **Manage traffic** panel keeps the option you used last. If it opens on **Send all traffic to one revision**, switch to **Split traffic across multiple revisions** before you change the numbers. The Traffic boxes must add up to 100, or **Save** fails.
 
-To check the new revision's logs, find its name in the **Name** column (for example, `checkout-00002-tkt`; the suffix changes with every deploy). Then use either of these:
-
-- **On the service page:** open the **Observability** tab, then **Logs**, and filter on the revision name.
-- **In Logs Explorer:** run this query. Add `severity>=ERROR` to show only errors.
-
-  ```
-  resource.type="cloud_run_revision"
-  resource.labels.service_name="checkout"
-  resource.labels.revision_name="checkout-00002-tkt"
-  ```
-
-Logs only appear once v2 gets traffic. At 0%, the canary has no request logs unless you call its tagged URL.
+> **Check logs for the new revision:** The v2 revision name is in the **Name** column (for example, `checkout-00002-tkt`; the suffix changes with every deploy). Any of these work:
+>
+> - **On the service page:** open the **Observability** tab, then **Logs**, and filter on the revision name.
+> - **In Logs Explorer:** run this query:
+>
+>   ```
+>   resource.type="cloud_run_revision"
+>   resource.labels.service_name="checkout"
+>   resource.labels.revision_name="checkout-00002-tkt"
+>   ```
+>
+>   Add `severity>=ERROR` to show only errors.
+> - **From Cloud Shell:** see step 5 in [Check Your Work from Cloud Shell](#check-your-work-from-cloud-shell).
+>
+> Logs only appear once v2 gets traffic. At 0% (before this step), the canary has no request logs unless you call its tagged URL.
 
 ### 6. Shift to 50%
 
@@ -308,7 +309,7 @@ To run the demo a second time, start from v1 again. You don't need to run `setup
 
 4. **Start the load again (optional)**, as in [Set Up](#set-up-about-15-min) step 7.
 
-5. **Go back to [step 1](#1-choose-the-pattern)** of the demo. Revision names change with every reset, so in [Check Your Work](#check-your-work-from-cloud-shell), set the variables again after you deploy and tag v2.
+5. **Go back to [step 1](#1-introduce-the-canary-release)** of the demo. Revision names change with every reset, so in [Check Your Work](#check-your-work-from-cloud-shell), set the variables again after you deploy and tag v2.
 
 ## Clean Up
 
