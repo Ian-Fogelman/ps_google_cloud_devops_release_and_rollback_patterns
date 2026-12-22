@@ -179,9 +179,18 @@ A tag gives the new revision its own URL, so you can test version 2 directly bef
 >      10 Globomantics Checkout API v2
 > ```
 >
-> Each request is routed at random, so 85/15 or 93/7 is normal. To see the exact split Cloud Run has set, run `gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"`. Run the count again after each traffic change in steps 6-8. The `URL` line only needs to run once per Cloud Shell tab.
+> Each request is routed at random, so 85/15 or 93/7 is normal. To see the exact split Cloud Run has set, run `gcloud run services describe checkout --region=us-central1 --format="yaml(status.traffic)"`. Run the check again after each traffic change in steps 6-8.
 >
 > There are other ways to check which version answers, such as Metrics Explorer or Logs Explorer in the console. For simplicity, this demo uses only this command.
+
+> **Check the canary for errors:** this lists any errors that v2 logged in the last 10 minutes, while it takes 10% of the traffic.
+>
+> ```bash
+> REV=$(gcloud run services describe checkout --region=us-central1 --format='value(status.latestCreatedRevisionName)')
+> gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.revision_name=\"$REV\" AND severity>=ERROR" --limit=20 --freshness=10m
+> ```
+>
+> No output means no errors. Logs can take a minute to arrive, so run the split check first, so v2 has handled some requests.
 
 > **Tip:** The **Manage traffic** panel keeps the option you used last. If it opens on **Send all traffic to one revision**, switch to **Split traffic across multiple revisions** before you change the numbers. The Traffic boxes must add up to 100, or **Save** fails.
 
@@ -196,10 +205,18 @@ Each step is a check: if latency or errors move, stop here. If they stay flat, k
 > **Check the split from Cloud Shell:** expect about 50 replies from each version.
 >
 > ```bash
+> URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
 > for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
 > ```
+
+> **Check the canary for errors:** this lists any errors that v2 logged in the last 10 minutes, now that it takes half the traffic.
 >
-> If nothing prints, set `URL` first, as in step 5.
+> ```bash
+> REV=$(gcloud run services describe checkout --region=us-central1 --format='value(status.latestCreatedRevisionName)')
+> gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.revision_name=\"$REV\" AND severity>=ERROR" --limit=20 --freshness=10m
+> ```
+>
+> No output means no errors. Logs can take a minute to arrive, so run the split check first, so v2 has handled some requests.
 
 ### 7. Promote to 100%
 
@@ -210,6 +227,7 @@ Each step is a check: if latency or errors move, stop here. If they stay flat, k
 > **Check the split from Cloud Shell:** expect all 100 replies from `v2`.
 >
 > ```bash
+> URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
 > for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
 > ```
 
@@ -227,6 +245,7 @@ Nothing is redeployed and nothing is rebuilt. Version 2 is still there with its 
 > **Check the split from Cloud Shell:** expect all 100 replies from `v1` again.
 >
 > ```bash
+> URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
 > for i in $(seq 100); do curl -s "$URL"; echo; done | sort | uniq -c
 > ```
 
