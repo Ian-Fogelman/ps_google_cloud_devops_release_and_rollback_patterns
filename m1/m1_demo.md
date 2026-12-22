@@ -106,7 +106,7 @@ Run these each time you start the demo. To start over at any point, run `reset.s
    bash load.sh
    ```
 
-   Leave it running for about 10 minutes before you look at the metrics. It prints one line and then stays quiet. Stop it with Ctrl+C when you're done.
+   Leave it running for about 10 minutes before you look at the metrics. It prints one line and then stays quiet. Stop it with Ctrl+C when you're done. To check that the requests are arriving, open the service's [Observability > Logs](https://console.cloud.google.com/run/detail/us-central1/checkout/observability/logs) page. It opens for the project selected in the console.
 
 4. **Open the service.** In the console, open **Cloud Run > Services > checkout > Revision History**. There should be one revision taking 100% of the traffic.
 
@@ -215,7 +215,7 @@ Nothing is redeployed and nothing is rebuilt. Version 2 is still there with its 
 
 You can confirm each step from Cloud Shell. If `load.sh` is running, use a different Cloud Shell tab (**+**).
 
-1. **Set the variables.** Run this after you deploy v2 and tag it `canary`. Revision names change with every `reset.sh`, so set the variables again after a reset:
+1. **Set the variables.** Run this after [step 3](#3-deploy-version-2-with-no-traffic) (deploy v2) and [step 4](#4-tag-and-test-the-new-revision) (tag it `canary`). Revision names change with every `reset.sh`, so set the variables again after a reset:
 
    ```bash
    URL=$(gcloud run services describe checkout --region=us-central1 --format='value(status.url)')
