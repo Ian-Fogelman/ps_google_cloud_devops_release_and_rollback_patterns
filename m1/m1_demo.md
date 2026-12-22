@@ -7,6 +7,7 @@ In this demo, you run a canary release for the Globomantics Checkout API in the 
 - **Time:** about 30 minutes, including setup
 - **Cost:** a few cents. Cloud Run scales to zero and the images are small. Clean up when you finish.
 - **What you build:** one Cloud Run service, `checkout`, and two images, `m1-demo/checkout:v1` and `m1-demo/checkout:v2`, in Artifact Registry. The scripts in [`setup/`](setup/) create all of it.
+- **Self-contained:** this demo doesn't depend on the Module 2 or Module 3 setup. It uses its own `m1-demo` repository, so it doesn't collide with the `demo/checkout` images those demos build.
 
 ## Before You Start
 
