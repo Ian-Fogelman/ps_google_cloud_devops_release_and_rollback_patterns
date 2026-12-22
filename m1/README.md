@@ -7,7 +7,6 @@ Everything for Module 1 is in this folder. The clip 5 demo is self-contained: it
 | File | What it is |
 |---|---|
 | `m1_demo.md` | Step-by-step guide for the clip 5 demo: run a canary release on Cloud Run, then roll back |
-| `decision_worksheet.md` | Blank decision worksheet for scoring your own services |
 | `setup/` | Scripts and app files the clip 5 demo needs |
 
 ## Prepare the clip 5 demo
